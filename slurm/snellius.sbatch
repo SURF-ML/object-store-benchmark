@@ -11,7 +11,7 @@
 #   sbatch slurm/snellius.sbatch s3://<bucket>/<object>
 set -euo pipefail
 cd "$SLURM_SUBMIT_DIR"
-URL=${1:?usage: sbatch slurm/<site>.sbatch s3://<bucket>/<object>}
+URL=${1:?usage: sbatch slurm/<site>.sbatch s3://<bucket>/<object> [probe.py options]}
 source env.sh
 export SITE=${SITE:-snellius}
-python probe.py "$URL"
+python probe.py "$URL" "${@:2}"   # extra arguments go to probe.py

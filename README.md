@@ -29,6 +29,7 @@ Each run writes `results/<site>_<store>[_proxy]_<jobid>.json`.
 | bandwidth | 4 GB per concurrency level | 64 MiB parts |
 
 Each run uses new random offsets (seeded with the job id), so the store's cache does not flatter a rerun.
+Requests slower than 1 s are logged with time and server address. `python stalls.py a.json b.json` finds stalls shared by runs made at the same time.
 
 ## Results so far
 
@@ -64,4 +65,5 @@ All runs read the same 1 GB token shard on both stores, except the last row.
 | `env.sh` | checks the S3 keys in the shell and sets the options Ceph-based stores need |
 | `slurm/<site>.sbatch` | runs the probe on one compute node of Snellius, LUMI or Frontier |
 | `plot.py` | plots results and prints a markdown table |
+| `stalls.py` | lines up the slow requests of several runs and finds shared moments |
 | `results/` | one JSON per run |

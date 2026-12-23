@@ -5,7 +5,8 @@
 
 1. reachability: DNS + TCP connect to the endpoint, or to the proxy if https_proxy is set
 2. latency:      50 sequential 4 KiB ranged GETs at random offsets
-3. request rate: random 16 KiB GETs, back to back for --seconds per concurrency level
+3. request rate: random 16 KiB GETs, back to back for --seconds per concurrency level;
+                 every request slower than 1 s is logged with its time (UTC) and server address
 4. bandwidth:    64 MiB ranged GETs at the same concurrency levels (--bandwidth-gb per level)
 
 Read-only: nothing is written to the store or to local disk except the result JSON.
@@ -18,6 +19,7 @@ import random
 import socket
 import threading
 import time
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
@@ -45,7 +47,7 @@ site = os.environ.get("SITE") or socket.gethostname().split(".")[0]
 store = STORES.get(ep.hostname, ep.hostname)
 out = a.out or f"results/{site}_{store}{'_proxy' if proxy else ''}_{a.seed}.json"
 res = {"host": socket.gethostname(), "site": site, "store": store, "url": a.url, "endpoint": endpoint,
-       "proxy": proxy, "seed": a.seed}
+       "proxy": proxy, "seed": a.seed, "started_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")}
 
 
 def pct(xs, q):
@@ -80,17 +82,38 @@ print(f"object: {a.url} {size/1e9:.2f} GB")
 rnd = random.Random(a.seed)
 
 
-def get(off, n, retries=None):
-    """One ranged GET; the bytes are counted and dropped."""
-    t = time.perf_counter()
+slow, by_ip, lock = [], {}, threading.Lock()
+
+
+def peer(r):
+    """Address of the server that answered: the store's gateway, or the proxy if there is one."""
+    try:
+        return r["Body"]._raw_stream._connection.sock.getpeername()[0]
+    except Exception:  # noqa: BLE001 - internals of urllib3; logging only
+        return None
+
+
+def get(off, n, retries=None, step=None):
+    """One ranged GET; the bytes are counted and dropped. With step set, it is logged per gateway."""
+    t_wall, t = time.time(), time.perf_counter()
     r = s3.get_object(Bucket=bucket, Key=key, Range=f"bytes={off}-{off+n-1}")
+    ip = peer(r)
     got = 0
     while chunk := r["Body"].read(8 * 2**20):
         got += len(chunk)
     assert got == n, (got, n)
     if retries is not None:
         retries.append(r["ResponseMetadata"].get("RetryAttempts", 0))
-    return time.perf_counter() - t
+    dt = time.perf_counter() - t
+    if step is not None:
+        with lock:
+            g = by_ip.setdefault(ip, {"requests": 0, "slow_gt_1s": 0})
+            g["requests"] += 1
+            if dt > 1:
+                g["slow_gt_1s"] += 1
+                slow.append({"utc": datetime.fromtimestamp(t_wall, timezone.utc).isoformat(timespec="milliseconds"),
+                             "ms": round(dt * 1e3), "ip": ip, "step": step})
+    return dt
 
 
 def closed_loop(c, seconds, n):
@@ -102,7 +125,7 @@ def closed_loop(c, seconds, n):
         r = random.Random(f"{a.seed}-{c}-{i}")  # fresh offsets per run, step and thread
         while time.perf_counter() < deadline:
             try:
-                lat.append(get(r.randrange(size - n), n, retries) * 1e3)
+                lat.append(get(r.randrange(size - n), n, retries, step=f"{n // 1024} KiB x{c}") * 1e3)
             except Exception as e:  # noqa: BLE001 - count it, keep going
                 errors.append(type(e).__name__)
 
@@ -116,7 +139,7 @@ def closed_loop(c, seconds, n):
 
 
 # 2. latency --------------------------------------------------------------------------------
-lat = [get(rnd.randrange(size - 4096), 4096) * 1e3 for _ in range(50)]
+lat = [get(rnd.randrange(size - 4096), 4096, step="4 KiB x1") * 1e3 for _ in range(50)]
 res["latency_ms"] = {"p50": pct(lat, 50), "p90": pct(lat, 90), "p99": pct(lat, 99), "max": max(lat)}
 print("latency 4 KiB GET (ms): p50 {p50:.1f}  p90 {p90:.1f}  p99 {p99:.1f}  max {max:.1f}".format(**res["latency_ms"]))
 
@@ -135,6 +158,17 @@ for c in conc:
           "p99 {p99_ms:7.1f}  max {max_ms:7.0f} ms   >1s {slow_gt_1s_pct:4.1f}%  retried {retried_pct:4.1f}%  "
           "errors {errors} {error_types}".format(**r))
 
+# slow requests per gateway -----------------------------------------------------------------
+res["by_ip"] = by_ip
+res["slow_requests"] = sorted(slow, key=lambda x: x["utc"])
+print("per server" + (" (the proxy hides the gateway)" if proxy else "") + ":")
+for ip, g in sorted(by_ip.items(), key=lambda kv: str(kv[0])):
+    print(f"  {ip}: {g['requests']} requests, {g['slow_gt_1s']} slower than 1 s")
+for x in res["slow_requests"][:20]:
+    print(f"  slow: {x['utc']}  {x['ms']:5d} ms  {x['ip']}  {x['step']}")
+if len(slow) > 20:
+    print(f"  ... {len(slow) - 20} more in the JSON")
+
 # 4. bandwidth ------------------------------------------------------------------------------
 part = 64 * 2**20
 n_parts = max(1, min(size // part, int(a.bandwidth_gb * 1e9) // part))
@@ -152,6 +186,7 @@ for c in conc:
     res["bandwidth"].append(r)
     print("  concurrency {concurrency:4d}: {GB_per_s:6.2f} GB/s".format(**r))
 
+res["finished_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
 Path(out).parent.mkdir(parents=True, exist_ok=True)
 Path(out).write_text(json.dumps(res, indent=1))
 print("wrote", out)
