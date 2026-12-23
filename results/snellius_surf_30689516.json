@@ -1,0 +1,95 @@
+{
+ "host": "tcn529.local.snellius.surf.nl",
+ "site": "snellius",
+ "store": "surf",
+ "url": "s3://oellm-bench/bench/pt_text_document.bin",
+ "endpoint": "https://objectstore.surf.nl",
+ "pin_ip": "145.100.60.210",
+ "seed": 30689516,
+ "reach": {
+  "addr": "145.100.60.210",
+  "dns_ms": 2.007258008234203,
+  "tcp_connect_ms": 0.3300619719084352
+ },
+ "object_bytes": 570765992148,
+ "latency_ms": {
+  "p50": 18.14707601442933,
+  "p90": 27.608917996985838,
+  "p99": 106.0197810002137,
+  "max": 106.0197810002137
+ },
+ "small_reads": [
+  {
+   "concurrency": 1,
+   "requests": 1408,
+   "req_per_s": 46.91765280629318,
+   "p50_ms": 18.759536993457004,
+   "p90_ms": 29.423600004520267,
+   "p99_ms": 84.03496400569566,
+   "max_ms": 271.97310799965635,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 8,
+   "requests": 10989,
+   "req_per_s": 364.3774882215571,
+   "p50_ms": 18.25828099390492,
+   "p90_ms": 30.023049999726936,
+   "p99_ms": 101.92826398997568,
+   "max_ms": 2427.619885012973,
+   "slow_gt_1s_pct": 0.018200018200018202,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 32,
+   "requests": 18694,
+   "req_per_s": 621.7566978281293,
+   "p50_ms": 42.527265002718195,
+   "p90_ms": 85.19649499794468,
+   "p99_ms": 160.47902300488204,
+   "max_ms": 2509.4120639842004,
+   "slow_gt_1s_pct": 0.09093826896330373,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 128,
+   "requests": 20101,
+   "req_per_s": 650.168229334507,
+   "p50_ms": 166.90559999551624,
+   "p90_ms": 311.28576601622626,
+   "p99_ms": 480.115692014806,
+   "max_ms": 3111.9067260005977,
+   "slow_gt_1s_pct": 0.05969852246156908,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  }
+ ],
+ "bandwidth": [
+  {
+   "concurrency": 1,
+   "GB_per_s": 0.24124037265860723
+  },
+  {
+   "concurrency": 8,
+   "GB_per_s": 1.6583962070910454
+  },
+  {
+   "concurrency": 32,
+   "GB_per_s": 1.7884756324526956
+  },
+  {
+   "concurrency": 128,
+   "GB_per_s": 1.761168767978012
+  }
+ ],
+ "proxy": null,
+ "note": "pinned to the SURF gateway in the Snellius data centre; the other two gateways gave the same numbers"
+}

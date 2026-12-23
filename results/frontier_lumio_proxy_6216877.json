@@ -1,0 +1,80 @@
+{
+ "host": "frontier00246",
+ "site": "frontier",
+ "store": "lumio",
+ "url": "s3://pww-thomas/c4-tokenizer-128k-2048/tokens-00000.bin",
+ "endpoint": "https://lumidata.eu",
+ "object_bytes": 1073741568,
+ "proxy": "http://proxy.ccs.ornl.gov:3128/",
+ "seed": 6216877,
+ "reach": {
+  "addr": "160.91.203.184",
+  "dns_ms": 33.69246097281575,
+  "tcp_connect_ms": 0.610891031101346
+ },
+ "latency_ms": {
+  "p50": 165.6433679163456,
+  "p90": 179.54367608763278,
+  "p99": 198.61914683133364,
+  "max": 198.61914683133364
+ },
+ "small_reads": [
+  {
+   "concurrency": 1,
+   "requests": 174,
+   "req_per_s": 5.778365351917274,
+   "p50_ms": 165.84736504592001,
+   "p90_ms": 188.22599411942065,
+   "p99_ms": 300.5700099747628,
+   "max_ms": 587.1762030292302,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 8,
+   "requests": 1430,
+   "req_per_s": 47.444271174221015,
+   "p50_ms": 161.34337801486254,
+   "p90_ms": 178.86601691134274,
+   "p99_ms": 266.1651950329542,
+   "max_ms": 1203.7602460477501,
+   "slow_gt_1s_pct": 0.4195804195804196,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 32,
+   "requests": 6123,
+   "req_per_s": 202.83806476577666,
+   "p50_ms": 153.59943197108805,
+   "p90_ms": 167.9663429968059,
+   "p99_ms": 232.10098105482757,
+   "max_ms": 888.5327170137316,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  }
+ ],
+ "bandwidth": [
+  {
+   "concurrency": 1,
+   "parts": 15,
+   "GB_per_s": 0.017833074425062875
+  },
+  {
+   "concurrency": 8,
+   "parts": 15,
+   "GB_per_s": 0.11089035076016611
+  },
+  {
+   "concurrency": 32,
+   "parts": 15,
+   "GB_per_s": 0.05193042965796455
+  }
+ ],
+ "note": "run with --concurrency 1,8,32"
+}

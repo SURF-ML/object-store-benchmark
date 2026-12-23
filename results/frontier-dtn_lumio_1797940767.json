@@ -1,0 +1,97 @@
+{
+ "host": "dtn102.ccs.ornl.gov",
+ "site": "frontier-dtn",
+ "store": "lumio",
+ "url": "s3://pww-thomas/c4-tokenizer-128k-2048/tokens-00000.bin",
+ "endpoint": "https://lumidata.eu",
+ "object_bytes": 1073741568,
+ "proxy": null,
+ "seed": 1797940767,
+ "reach": {
+  "addr": "193.167.209.40",
+  "dns_ms": 313.03103000391275,
+  "tcp_connect_ms": 139.36270598787814
+ },
+ "latency_ms": {
+  "p50": 166.91854607779533,
+  "p90": 177.35271505080163,
+  "p99": 189.9351989850402,
+  "max": 189.9351989850402
+ },
+ "small_reads": [
+  {
+   "concurrency": 1,
+   "requests": 175,
+   "req_per_s": 5.817327886813743,
+   "p50_ms": 165.94341897871345,
+   "p90_ms": 179.82251395005733,
+   "p99_ms": 333.9760350063443,
+   "max_ms": 425.6135909818113,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 8,
+   "requests": 1456,
+   "req_per_s": 48.29673732961273,
+   "p50_ms": 161.55807208269835,
+   "p90_ms": 177.89382790215313,
+   "p99_ms": 239.15856203529984,
+   "max_ms": 610.8923819847405,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 32,
+   "requests": 6075,
+   "req_per_s": 201.51536075539522,
+   "p50_ms": 154.60977400653064,
+   "p90_ms": 170.22168508265167,
+   "p99_ms": 263.0139710381627,
+   "max_ms": 601.7207350814715,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 128,
+   "requests": 24001,
+   "req_per_s": 796.0926494574819,
+   "p50_ms": 154.7569640679285,
+   "p90_ms": 172.6370940450579,
+   "p99_ms": 232.28575196117163,
+   "max_ms": 1172.30286099948,
+   "slow_gt_1s_pct": 0.00416649306278905,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  }
+ ],
+ "bandwidth": [
+  {
+   "concurrency": 1,
+   "parts": 15,
+   "GB_per_s": 0.07788037309281279
+  },
+  {
+   "concurrency": 8,
+   "parts": 15,
+   "GB_per_s": 0.32847779665813925
+  },
+  {
+   "concurrency": 32,
+   "parts": 15,
+   "GB_per_s": 0.43628896537875406
+  },
+  {
+   "concurrency": 128,
+   "parts": 15,
+   "GB_per_s": 0.851988957235203
+  }
+ ]
+}
