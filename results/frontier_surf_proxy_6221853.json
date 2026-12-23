@@ -1,0 +1,80 @@
+{
+ "host": "frontier06272",
+ "site": "frontier",
+ "store": "surf",
+ "url": "s3://oellm-bench/bench/c4-tokenizer-128k-2048/tokens-00000.bin",
+ "endpoint": "https://objectstore.surf.nl",
+ "object_bytes": 1073741568,
+ "proxy": "http://proxy.ccs.ornl.gov:3128/",
+ "seed": 6221853,
+ "reach": {
+  "addr": "160.91.203.184",
+  "dns_ms": 594.8992930352688,
+  "tcp_connect_ms": 1.0095620527863503
+ },
+ "latency_ms": {
+  "p50": 124.48728107847273,
+  "p90": 133.58157104812562,
+  "p99": 147.0177338924259,
+  "max": 147.0177338924259
+ },
+ "small_reads": [
+  {
+   "concurrency": 1,
+   "requests": 240,
+   "req_per_s": 7.968732289866405,
+   "p50_ms": 124.1708998568356,
+   "p90_ms": 125.43446198105812,
+   "p99_ms": 146.95392991416156,
+   "max_ms": 276.5585428569466,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 8,
+   "requests": 1879,
+   "req_per_s": 62.39673962821357,
+   "p50_ms": 124.22498501837254,
+   "p90_ms": 125.59968093410134,
+   "p99_ms": 148.3336070086807,
+   "max_ms": 952.0405977964401,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  },
+  {
+   "concurrency": 32,
+   "requests": 7583,
+   "req_per_s": 251.82423058252314,
+   "p50_ms": 124.18941198848188,
+   "p90_ms": 126.15433009341359,
+   "p99_ms": 151.60892391577363,
+   "max_ms": 645.7301150076091,
+   "slow_gt_1s_pct": 0.0,
+   "retried_pct": 0.0,
+   "errors": 0,
+   "error_types": []
+  }
+ ],
+ "bandwidth": [
+  {
+   "concurrency": 1,
+   "parts": 15,
+   "GB_per_s": 0.0136441219676154
+  },
+  {
+   "concurrency": 8,
+   "parts": 15,
+   "GB_per_s": 0.09856348538420949
+  },
+  {
+   "concurrency": 32,
+   "parts": 15,
+   "GB_per_s": 0.07030277384201053
+  }
+ ],
+ "note": "run with --concurrency 1,8,32"
+}

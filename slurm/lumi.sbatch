@@ -4,6 +4,7 @@
 #SBATCH --mem=16G
 #SBATCH --job-name=osb-probe
 #SBATCH --ntasks=1
+#SBATCH --export=ALL
 #SBATCH --time=00:20:00
 #SBATCH --output=slurm-probe-%j.out
 # Usage (from the repo root, in the shell that holds the keys, see INSTALL.md):

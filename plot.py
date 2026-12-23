@@ -27,10 +27,14 @@ a = p.parse_args()
 runs = [json.loads(Path(f).read_text()) for f in sorted(a.files or glob.glob("results/*.json"))]
 if not runs:
     raise SystemExit("no results found")
+usual_size = max({r["object_bytes"] for r in runs}, key=[r["object_bytes"] for r in runs].count)
 
 
 def label(r):
-    return f"{r['site']} → {STORE_NAMES.get(r['store'], r['store'])}" + (" (proxy)" if r.get("proxy") else "")
+    s = f"{r['site']} → {STORE_NAMES.get(r['store'], r['store'])}" + (" (proxy)" if r.get("proxy") else "")
+    if r["object_bytes"] != usual_size:  # mark runs on another object than most
+        s += f" ({r['object_bytes']/1e9:.0f} GB object)"
+    return s
 
 
 runs.sort(key=label)
